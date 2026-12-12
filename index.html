@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>250 German verbs</title>
+<meta name="claude:search" content="A German verb trainer with 250 common verbs in five groups of 50. Each card shows the verb split into prefix, stem and ending, an example sentence with its English translation, a picture emoji as a memory aid, and a tag for everyday, common or rare use. Works like flashcards with a hide-English quiz mode and learned checkmarks.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: sticky range tabs over a single column of picture cards; prefix, stem and ending each get their own colour. */
+:root{
+  --bg:#f2f5f9; --surface:#ffffff; --fg:#14202e; --muted:#5b6b7d; --line:#d9e0e8;
+  --accent:#2457c5; --accent-fg:#ffffff;
+  --pre:#c2410c; --stem:#14202e; --suf:#0f766e;
+  --f1:#15803d; --f1bg:#dcf3e3; --f2:#1d4ed8; --f2bg:#dfe8fb; --f3:#9a3412; --f3bg:#fbe5d6;
+  --tile:#e7edf6;
+  --display:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1621; --surface:#16212f; --fg:#e8eef6; --muted:#9aabbd; --line:#273547;
+    --accent:#7ea6ff; --accent-fg:#0e1621;
+    --pre:#fb923c; --stem:#e8eef6; --suf:#5eead4;
+    --f1:#86efac; --f1bg:#143323; --f2:#9db8ff; --f2bg:#1b2c52; --f3:#fdba74; --f3bg:#47260f;
+    --tile:#1f2e42; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1621; --surface:#16212f; --fg:#e8eef6; --muted:#9aabbd; --line:#273547;
+  --accent:#7ea6ff; --accent-fg:#0e1621;
+  --pre:#fb923c; --stem:#e8eef6; --suf:#5eead4;
+  --f1:#86efac; --f1bg:#143323; --f2:#9db8ff; --f2bg:#1b2c52; --f3:#fdba74; --f3bg:#47260f;
+  --tile:#1f2e42; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:720px;margin:0 auto}
+header{padding-top:20px}
+h1{font-family:var(--display);font-size:1.7rem;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.85rem}
+.legend b{font-family:var(--display);font-size:1.05rem}
+.legend .p{color:var(--pre)} .legend .s{color:var(--stem)} .legend .e{color:var(--suf)}
+.legend span.t{color:var(--muted)}
+.sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0 10px;margin-top:6px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-width:64px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:7px 10px;font:inherit;cursor:pointer;text-align:center}
+.tab strong{display:block;font-family:var(--display);font-size:1rem}
+.tab small{display:block;color:var(--muted);font-size:.72rem;font-variant-numeric:tabular-nums}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.tab[aria-selected="true"] small{color:inherit;opacity:.85}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.search{flex:1 1 160px;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:8px 12px;font:inherit}
+.search:focus-visible,.tab:focus-visible,.chip:focus-visible,.learn:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.summary{color:var(--muted);font-size:.85rem;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.list{display:grid;gap:10px}
+.card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card.done{opacity:.62}
+.pic{grid-row:span 2;display:flex;flex-direction:column;align-items:center;gap:4px}
+.emoji{width:64px;height:64px;border-radius:14px;background:var(--tile);display:grid;place-items:center;font-size:2.1rem;line-height:1}
+.num{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+.verb{font-family:var(--display);font-size:1.45rem;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+.verb .p{color:var(--pre)} .verb .s{color:var(--stem)} .verb .e{color:var(--suf)}
+.verb .dot{color:var(--muted);font-weight:400;margin:0 1px}
+.meaning{color:var(--muted);min-width:0}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.badge{font-size:.72rem;border-radius:999px;padding:2px 9px;font-weight:600;letter-spacing:.02em}
+.f1{background:var(--f1bg);color:var(--f1)} .f2{background:var(--f2bg);color:var(--f2)} .f3{background:var(--f3bg);color:var(--f3)}
+.kind{background:var(--tile);color:var(--muted)}
+.de{font-size:1.02rem;font-weight:500;margin:0}
+.en{margin:2px 0 0;color:var(--muted)}
+.en[hidden]{display:none}
+.reveal{color:var(--accent);font-size:.85rem;margin:2px 0 0}
+.learn{grid-column:2;justify-self:start;margin-top:8px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:8px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.learn[aria-pressed="true"]{background:var(--f1bg);color:var(--f1);border-color:var(--f1)}
+.empty{padding:28px 10px;text-align:center;color:var(--muted)}
+@media (max-width:420px){
+  .card{grid-template-columns:52px minmax(0,1fr);gap:4px 12px;padding:12px}
+  .emoji{width:52px;height:52px;font-size:1.7rem}
+  .verb{font-size:1.3rem}
+}
+@media (prefers-reduced-motion:no-preference){.card{transition:opacity .15s}}
+</style></head><body>
+
+<div class="wrap">
+  <header>
+    <h1>250 German verbs</h1>
+    <p class="sub">Five groups of 50, from the most useful to the least. Tap Learned to track your progress.</p>
+    <div class="legend" aria-label="How to read a verb">
+      <b><span class="p">an</span> · <span class="s">fang</span> · <span class="e">en</span></b>
+      <span class="t"><span class="p">prefix</span> + <span class="s">stem</span> + <span class="e">ending</span></span>
+      <span class="t">Separable prefixes jump to the end of the sentence.</span>
+    </div>
+  </header>
+
+  <div class="sticky">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="tools">
+      <div class="chips" id="freqChips">
+        <button class="chip" data-f="0" aria-pressed="true">All</button>
+        <button class="chip" data-f="1" aria-pressed="false">Everyday</button>
+        <button class="chip" data-f="2" aria-pressed="false">Common</button>
+        <button class="chip" data-f="3" aria-pressed="false">Rare</button>
+      </div>
+      <button class="chip" id="quiz" aria-pressed="false">Hide English</button>
+      <input class="search" id="q" type="search" placeholder="Search all 250 verbs" aria-label="Search verbs">
+    </div>
+  </div>
+
+  <div class="summary" id="summary"></div>
+  <div class="list" id="list"></div>
+</div>
+
+<script>
+/* prefix|stem|ending|picture|use(1 everyday, 2 common, 3 rare or formal)|meaning|German sentence|English sentence */
+var RAW = `
+|sein||🧍|1|to be (irregular)|Ich bin heute müde.|I am tired today.
+|hab|en|🤲|1|to have|Ich habe einen Hund.|I have a dog.
+|werd|en|🌱|1|to become|Es wird kalt.|It is getting cold.
+|könn|en|💪|1|can, to be able to|Ich kann gut schwimmen.|I can swim well.
+|müss|en|⚠️|1|must, to have to|Ich muss jetzt gehen.|I have to go now.
+|soll|en|📋|1|should, to be supposed to|Du sollst mehr schlafen.|You should sleep more.
+|woll|en|🎯|1|to want|Ich will einen Kaffee.|I want a coffee.
+|dürf|en|✅|1|may, to be allowed to|Darf ich hier sitzen?|May I sit here?
+|mög|en|💛|1|to like|Ich mag Schokolade.|I like chocolate.
+|mach|en|🔨|1|to do, to make|Was machst du heute?|What are you doing today?
+|geh|en|🚶|1|to go, to walk|Ich gehe nach Hause.|I am going home.
+|komm|en|🚪|1|to come|Kommst du morgen?|Are you coming tomorrow?
+|sag|en|💬|1|to say|Was sagst du da?|What are you saying?
+|sprech|en|🗣️|1|to speak|Sprechen Sie Deutsch?|Do you speak German?
+|seh|en|👀|1|to see|Ich sehe einen Vogel.|I see a bird.
+|geb|en|🎁|1|to give|Ich gebe dir das Buch.|I give you the book.
+|nehm|en|🤚|1|to take|Ich nehme den Bus.|I take the bus.
+|find|en|🔍|1|to find|Ich finde meine Schlüssel nicht.|I can't find my keys.
+|denk|en|💭|1|to think|Ich denke an dich.|I am thinking of you.
+|wiss|en|🧠|1|to know (a fact)|Ich weiß die Antwort.|I know the answer.
+|kenn|en|🤝|1|to know (a person or place)|Ich kenne ihn gut.|I know him well.
+|lass|en|🤷|1|to let, to leave|Ich lasse das Fenster offen.|I leave the window open.
+|steh|en|🧍‍♂️|1|to stand|Er steht an der Tür.|He is standing at the door.
+|lieg|en|🛏️|1|to lie, to be lying|Das Buch liegt auf dem Tisch.|The book is lying on the table.
+|sitz|en|🪑|1|to sit|Sie sitzt im Garten.|She is sitting in the garden.
+|bleib|en|📍|1|to stay|Ich bleibe heute zu Hause.|I am staying home today.
+|brauch|en|🧰|1|to need|Ich brauche Hilfe.|I need help.
+|arbeit|en|💼|1|to work|Er arbeitet im Büro.|He works in an office.
+|leb|en|🌍|1|to live, to be alive|Wir leben in Berlin.|We live in Berlin.
+|wohn|en|🏠|1|to live (reside)|Ich wohne in Köln.|I live in Cologne.
+|lern|en|📚|1|to learn|Ich lerne Deutsch.|I am learning German.
+|frag|en|❓|1|to ask|Ich frage den Lehrer.|I ask the teacher.
+|antwort|en|💡|1|to answer|Er antwortet nicht.|He does not answer.
+|glaub|en|🙏|1|to believe|Ich glaube dir.|I believe you.
+|heiß|en|🏷️|1|to be called|Ich heiße Ali.|My name is Ali.
+be|deut|en|🔤|2|to mean|Was bedeutet das Wort?|What does the word mean?
+|les|en|📖|1|to read|Ich lese ein Buch.|I am reading a book.
+|schreib|en|✍️|1|to write|Sie schreibt einen Brief.|She is writing a letter.
+|hör|en|👂|1|to hear, to listen|Ich höre Musik.|I am listening to music.
+|spiel|en|🎮|1|to play|Die Kinder spielen draußen.|The kids are playing outside.
+|ess|en|🍽️|1|to eat|Wir essen Pizza.|We are eating pizza.
+|trink|en|🥤|1|to drink|Ich trinke Wasser.|I drink water.
+|schlaf|en|😴|1|to sleep|Das Baby schläft.|The baby is sleeping.
+|fahr|en|🚗|1|to drive, to travel|Ich fahre nach Hamburg.|I am going to Hamburg.
+|lauf|en|🏃|1|to run, to walk|Er läuft jeden Morgen.|He runs every morning.
+|kauf|en|🛍️|1|to buy|Ich kaufe Brot.|I am buying bread.
+be|zahl|en|💳|1|to pay|Ich bezahle mit Karte.|I pay by card.
+|zeig|en|👉|1|to show|Zeig mir das Foto!|Show me the photo!
+|helf|en|🆘|1|to help|Kannst du mir helfen?|Can you help me?
+|bring|en|📦|1|to bring|Bringst du mir ein Glas Wasser?|Can you bring me a glass of water?
+|tu|n|🛠️|1|to do|Was tust du da?|What are you doing there?
+|halt|en|✋|1|to hold, to stop|Der Bus hält hier.|The bus stops here.
+|ruf|en|📣|2|to call out, to shout|Die Mutter ruft die Kinder.|The mother calls the children.
+an|ruf|en|📱|1|to phone|Ich rufe dich morgen an.|I will call you tomorrow.
+|wart|en|⏳|1|to wait|Ich warte auf den Zug.|I am waiting for the train.
+|hoff|en|🤞|1|to hope|Ich hoffe, es geht dir gut.|I hope you are well.
+|lieb|en|💕|1|to love|Ich liebe dich.|I love you.
+|lach|en|😂|1|to laugh|Wir lachen viel.|We laugh a lot.
+|wein|en|😢|2|to cry|Das Kind weint.|The child is crying.
+|freu|en|😊|1|to be glad (sich freuen)|Ich freue mich auf das Wochenende.|I am looking forward to the weekend.
+|such|en|🔎|1|to search, to look for|Ich suche meine Brille.|I am looking for my glasses.
+|öffn|en|🔓|1|to open|Kannst du die Tür öffnen?|Can you open the door?
+|schließ|en|🔒|1|to close, to lock|Bitte schließ das Fenster.|Please close the window.
+|setz|en|💺|1|to sit down (sich setzen)|Ich setze mich auf das Sofa.|I sit down on the sofa.
+|stell|en|🍾|1|to put upright|Ich stelle die Flasche auf den Tisch.|I put the bottle on the table.
+|leg|en|📚|1|to lay down|Ich lege das Buch auf den Tisch.|I lay the book on the table.
+|häng|en|🖼️|2|to hang|Das Bild hängt an der Wand.|The picture hangs on the wall.
+|trag|en|🎒|2|to carry, to wear|Sie trägt einen roten Mantel.|She is wearing a red coat.
+|zieh|en|🧲|2|to pull|Du musst die Tür ziehen.|You have to pull the door.
+|drück|en|👇|2|to press, to push|Drück den Knopf!|Press the button!
+be|nutz|en|📲|1|to use|Ich benutze oft mein Handy.|I often use my phone.
+ge|winn|en|🏆|1|to win|Unsere Mannschaft gewinnt heute.|Our team is winning today.
+ver|lier|en|😞|1|to lose|Ich verliere oft meinen Schlüssel.|I often lose my key.
+ver|gess|en|🫥|1|to forget|Ich vergesse oft Namen.|I often forget names.
+ver|steh|en|💡|1|to understand|Ich verstehe dich nicht.|I do not understand you.
+er|klär|en|🧑‍🏫|1|to explain|Kannst du das erklären?|Can you explain that?
+er|zähl|en|📖|1|to tell (a story)|Opa erzählt eine Geschichte.|Grandpa tells a story.
+er|inner|n|🗓️|2|to remember (sich erinnern)|Ich erinnere mich an den Urlaub.|I remember the holiday.
+be|komm|en|📬|1|to get, to receive|Ich bekomme ein Paket.|I am getting a parcel.
+be|such|en|🏡|1|to visit|Wir besuchen Oma.|We are visiting Grandma.
+be|ginn|en|🏁|2|to begin|Der Unterricht beginnt um acht.|The class begins at eight.
+an|fang|en|🚦|1|to start|Der Film fängt gleich an.|The film is about to start.
+auf|hör|en|🛑|1|to stop, to quit|Hör auf zu lachen!|Stop laughing!
+auf|steh|en|⏰|1|to get up|Ich stehe um sieben Uhr auf.|I get up at seven o'clock.
+ein|steig|en|🚌|1|to get on, to board|Bitte steigen Sie ein.|Please get on.
+aus|steig|en|🚏|1|to get off|Ich steige am Bahnhof aus.|I get off at the station.
+um/s|steig|en|🔄|1|to change (trains)|Wir müssen in Köln umsteigen.|We have to change in Cologne.
+an|komm|en|🛬|1|to arrive|Der Zug kommt um zehn an.|The train arrives at ten.
+ab|fahr|en|🚆|1|to depart|Der Zug fährt um neun ab.|The train leaves at nine.
+mit|komm|en|👫|1|to come along|Kommst du mit?|Are you coming along?
+mit|bring|en|🎂|1|to bring along|Ich bringe Kuchen mit.|I am bringing cake.
+mit|nehm|en|👜|1|to take along|Nimm einen Schirm mit!|Take an umbrella with you!
+zurück|komm|en|↩️|1|to come back|Ich komme bald zurück.|I will be back soon.
+ein|lad|en|💌|1|to invite|Ich lade dich zur Party ein.|I am inviting you to the party.
+ein|kauf|en|🛒|1|to go shopping|Ich kaufe am Samstag ein.|I go shopping on Saturday.
+an|zieh|en|👕|1|to put on (clothes)|Ich ziehe die Jacke an.|I put on the jacket.
+aus|zieh|en|🧦|1|to take off (clothes)|Zieh bitte die Schuhe aus.|Please take off your shoes.
+an|mach|en|💡|1|to turn on|Mach bitte das Licht an.|Please turn on the light.
+aus|mach|en|🌑|1|to turn off|Ich mache den Fernseher aus.|I turn off the TV.
+auf|mach|en|🚪|1|to open|Mach die Tür auf!|Open the door!
+|schau|en|👁️|1|to look|Schau mal, ein Eichhörnchen!|Look, a squirrel!
+an|schau|en|🖼️|1|to look at|Ich schaue mir den Film an.|I am watching the film.
+aus|seh|en|🪞|1|to look, to appear|Du siehst müde aus.|You look tired.
+fern|seh|en|📺|1|to watch TV|Wir sehen abends fern.|We watch TV in the evening.
+auf|räum|en|🧹|1|to tidy up|Ich räume mein Zimmer auf.|I am tidying my room.
+ab|wasch|en|🫧|1|to wash the dishes|Ich wasche das Geschirr ab.|I am washing the dishes.
+|wasch|en|🧼|1|to wash|Ich wasche meine Hände.|I wash my hands.
+|koch|en|🍳|1|to cook|Mama kocht Suppe.|Mum is cooking soup.
+|back|en|🥖|2|to bake|Wir backen einen Kuchen.|We are baking a cake.
+|schneid|en|✂️|2|to cut|Ich schneide das Brot.|I am cutting the bread.
+|putz|en|🪥|1|to clean, to brush|Ich putze mir die Zähne.|I brush my teeth.
+|dusch|en|🚿|1|to shower|Er duscht jeden Morgen.|He showers every morning.
+|bad|en|🛁|2|to bathe, to swim|Wir baden im See.|We swim in the lake.
+|schwimm|en|🏊|1|to swim|Er schwimmt sehr gut.|He swims very well.
+|tanz|en|💃|2|to dance|Sie tanzt gern.|She likes dancing.
+|sing|en|🎤|2|to sing|Wir singen ein Lied.|We are singing a song.
+|zeichn|en|✏️|2|to draw|Das Kind zeichnet ein Haus.|The child is drawing a house.
+|mal|en|🎨|2|to paint|Er malt ein Bild.|He is painting a picture.
+|fotografier|en|📷|2|to photograph|Ich fotografiere den Sonnenuntergang.|I am photographing the sunset.
+|telefonier|en|☎️|1|to talk on the phone|Sie telefoniert mit ihrer Mutter.|She is on the phone with her mother.
+|studier|en|🎓|1|to study (at university)|Ich studiere Medizin.|I study medicine.
+|reis|en|🧳|1|to travel|Wir reisen im Sommer nach Italien.|We travel to Italy in summer.
+|flieg|en|✈️|1|to fly|Das Flugzeug fliegt nach Rom.|The plane is flying to Rome.
+|treff|en|🤝|1|to meet|Ich treffe meine Freunde.|I am meeting my friends.
+ver|abred|en|📅|2|to arrange to meet (sich verabreden)|Wir verabreden uns für Freitag.|We are arranging to meet on Friday.
+|feier|n|🎉|1|to celebrate|Wir feiern seinen Geburtstag.|We are celebrating his birthday.
+|gratulier|en|🥳|2|to congratulate|Ich gratuliere dir zum Geburtstag.|Happy birthday to you.
+|dank|en|🙌|1|to thank|Ich danke Ihnen sehr.|Thank you very much.
+|bitt|en|🙇|1|to ask, to request|Ich bitte um Ruhe.|I ask for quiet.
+ent|schuldig|en|😅|1|to excuse|Entschuldigen Sie bitte!|Excuse me, please!
+ver|zeih|en|🕊️|2|to forgive|Ich verzeihe dir.|I forgive you.
+|ärger|n|😠|2|to annoy, to be annoyed (sich ärgern)|Ich ärgere mich über den Lärm.|I am annoyed by the noise.
+|mein|en|🗨️|1|to mean, to think|Ich meine das ernst.|I mean it seriously.
+|kämpf|en|🥊|3|to fight|Er kämpft für seine Rechte.|He fights for his rights.
+ge|wöhn|en|🔁|2|to get used to (sich gewöhnen)|Ich gewöhne mich an das Wetter.|I am getting used to the weather.
+|änder|n|🔀|2|to change|Ich ändere meinen Plan.|I am changing my plan.
+|führ|en|🧭|2|to lead|Er führt die Gruppe.|He leads the group.
+|folg|en|👣|2|to follow|Folge mir bitte!|Please follow me!
+|wachs|en|🌳|2|to grow|Die Kinder wachsen schnell.|The children grow fast.
+|blüh|en|🌸|3|to bloom|Im Frühling blühen die Blumen.|The flowers bloom in spring.
+|regn|en|🌧️|1|to rain|Es regnet seit Stunden.|It has been raining for hours.
+|schnei|en|❄️|1|to snow|Im Winter schneit es oft.|It often snows in winter.
+|schein|en|☀️|2|to shine, to seem|Die Sonne scheint.|The sun is shining.
+|fühl|en|🫀|1|to feel|Ich fühle mich gut.|I feel good.
+|fall|en|🍂|2|to fall|Die Blätter fallen.|The leaves are falling.
+|steig|en|📈|2|to rise, to climb|Die Preise steigen.|Prices are rising.
+|sink|en|📉|3|to sink, to drop|Die Temperatur sinkt.|The temperature is dropping.
+|spring|en|🤸|2|to jump|Das Kind springt ins Wasser.|The child jumps into the water.
+|kletter|n|🧗|2|to climb|Wir klettern auf den Berg.|We are climbing the mountain.
+|wander|n|🥾|2|to hike|Wir wandern in den Alpen.|We hike in the Alps.
+|reparier|en|🔧|2|to repair|Er repariert das Fahrrad.|He is repairing the bike.
+|bau|en|🏗️|2|to build|Sie bauen ein Haus.|They are building a house.
+|schick|en|📤|1|to send|Ich schicke dir eine Nachricht.|I will send you a message.
+ab|hol|en|🚘|1|to pick up|Ich hole dich vom Bahnhof ab.|I will pick you up from the station.
+|hol|en|🏃‍♂️|1|to fetch, to get|Ich hole schnell Brot.|I will quickly get some bread.
+|leih|en|🤲|2|to lend, to borrow|Kannst du mir fünf Euro leihen?|Can you lend me five euros?
+|kost|en|💶|1|to cost|Das Buch kostet zehn Euro.|The book costs ten euros.
+ver|dien|en|💰|2|to earn|Sie verdient gut.|She earns a good salary.
+|spar|en|🐷|2|to save|Ich spare für ein Auto.|I am saving for a car.
+|tausch|en|🔄|2|to swap|Ich tausche mein Buch gegen deins.|I will swap my book for yours.
+aus|geb|en|💸|2|to spend|Ich gebe viel Geld aus.|I spend a lot of money.
+|wähl|en|🗳️|2|to choose, to elect|Ich wähle das Menü A.|I choose menu A.
+aus|wähl|en|📝|2|to select|Wähl ein Geschenk aus.|Choose a gift.
+ent|scheid|en|⚖️|2|to decide|Ich entscheide mich morgen.|I will decide tomorrow.
+|plan|en|🗺️|2|to plan|Wir planen eine Reise.|We are planning a trip.
+vor|bereit|en|📋|2|to prepare|Ich bereite das Essen vor.|I am preparing the meal.
+ver|such|en|🎯|1|to try|Ich versuche es noch einmal.|I will try once more.
+|probier|en|🥄|2|to try, to taste|Probier mal die Suppe!|Try the soup!
+|schaff|en|💪|2|to manage, to create|Ich schaffe das!|I can do this!
+|biet|en|🛎️|2|to offer|Das Hotel bietet Frühstück.|The hotel offers breakfast.
+unter|stütz|en/i|🫶|2|to support|Wir unterstützen dich.|We support you.
+|pass|en|🧩|1|to fit, to suit|Die Schuhe passen gut.|The shoes fit well.
+ge|fall|en|👍|1|to please, to appeal to|Das Bild gefällt mir.|I like the picture.
+ge|hör|en|🏷️|1|to belong to|Das Buch gehört mir.|The book belongs to me.
+be|stell|en|🍕|1|to order|Ich bestelle eine Pizza.|I am ordering a pizza.
+|reservier|en|🪑|2|to reserve|Ich reserviere einen Tisch.|I am reserving a table.
+|buch|en|🧾|2|to book|Wir buchen ein Hotel.|We are booking a hotel.
+ab|sag|en|❌|2|to cancel|Ich sage den Termin ab.|I am cancelling the appointment.
+zu|sag|en|🤝|3|to accept, to confirm|Sie sagt für die Party zu.|She accepts the invitation to the party.
+ver|miet|en|🔑|2|to rent out|Sie vermietet eine Wohnung.|She rents out a flat.
+|miet|en|🏘️|1|to rent|Ich miete ein Auto.|I am renting a car.
+um|zieh|en/s|📦|1|to move house|Wir ziehen nächsten Monat um.|We are moving next month.
+ein|zieh|en|🚚|2|to move in|Wir ziehen morgen ein.|We are moving in tomorrow.
+be|werb|en|📨|2|to apply (sich bewerben)|Ich bewerbe mich um eine Stelle.|I am applying for a job.
+unter|richt|en/i|🍎|2|to teach (lessons)|Sie unterrichtet Mathe.|She teaches maths.
+|lehr|en|👩‍🏫|3|to teach (formal)|Er lehrt an der Universität.|He teaches at the university.
+|üb|en|🏋️|2|to practise|Ich übe jeden Tag.|I practise every day.
+wieder/i|hol|en|🔂|2|to repeat|Können Sie das wiederholen?|Can you repeat that?
+|korrigier|en|✔️|3|to correct|Der Lehrer korrigiert die Tests.|The teacher is marking the tests.
+|prüf|en|🧐|2|to check, to test|Ich prüfe die Rechnung.|I am checking the bill.
+|kontrollier|en|🛂|3|to inspect, to check|Der Beamte kontrolliert den Pass.|The officer checks the passport.
+|zähl|en|🔢|2|to count|Ich zähle bis zehn.|I count to ten.
+|rechn|en|🧮|2|to calculate|Er rechnet schnell.|He calculates quickly.
+|mess|en|📏|2|to measure|Ich messe die Temperatur.|I am measuring the temperature.
+|wieg|en|⚖️|3|to weigh|Das Paket wiegt zwei Kilo.|The parcel weighs two kilos.
+|heiz|en|🔥|2|to heat|Wir heizen mit Gas.|We heat with gas.
+|kühl|en|🧊|3|to cool|Ich kühle das Getränk.|I am cooling the drink.
+|füll|en|🫗|2|to fill|Ich fülle das Glas mit Wasser.|I fill the glass with water.
+|gieß|en|🪴|2|to pour, to water|Ich gieße die Blumen.|I am watering the flowers.
+|pflanz|en|🌱|3|to plant|Wir pflanzen einen Baum.|We are planting a tree.
+er|laub|en|🟢|2|to allow|Das Gesetz erlaubt das nicht.|The law does not allow that.
+ver|biet|en|🚫|2|to forbid|Der Chef verbietet das Handy.|The boss forbids the phone.
+ver|spät|en|🕒|2|to be late (sich verspäten)|Der Zug verspätet sich.|The train is running late.
+ver|pass|en|🚉|2|to miss|Ich verpasse den Bus.|I am missing the bus.
+ver|steck|en|🙈|2|to hide|Er versteckt das Geschenk.|He hides the present.
+ver|schwind|en|💨|2|to disappear|Die Katze verschwindet im Garten.|The cat disappears into the garden.
+ver|brauch|en|⛽|3|to consume, to use up|Das Auto verbraucht viel Benzin.|The car uses a lot of petrol.
+ver|bind|en|🔗|2|to connect|Ich verbinde das Handy mit dem WLAN.|I connect the phone to the Wi-Fi.
+ver|gleich|en|🔀|2|to compare|Wir vergleichen die Preise.|We are comparing the prices.
+ver|besser|n|📈|2|to improve|Ich verbessere mein Deutsch.|I am improving my German.
+|gelt|en|📜|2|to be valid|Die Karte gilt ein Jahr.|The card is valid for a year.
+|leid|en|😖|2|to suffer|Er leidet an Kopfschmerzen.|He suffers from headaches.
+be|acht|en|⚠️|2|to pay attention to|Bitte beachten Sie die Regeln.|Please observe the rules.
+be|dauer|n|😔|3|to regret|Ich bedauere den Fehler.|I regret the mistake.
+be|eil|en|🏃‍♀️|2|to hurry (sich beeilen)|Beeil dich!|Hurry up!
+be|find|en|📌|2|to be located (sich befinden)|Das Hotel befindet sich im Zentrum.|The hotel is in the centre.
+be|grüß|en|👋|2|to greet|Er begrüßt die Gäste.|He greets the guests.
+be|haupt|en|📢|3|to claim|Sie behauptet, sie war nicht da.|She claims she was not there.
+be|merk|en|🔔|2|to notice|Ich bemerke den Fehler.|I notice the mistake.
+be|nötig|en|🧰|3|to need (formal)|Wir benötigen Ihre Unterschrift.|We need your signature.
+be|obacht|en|🔭|3|to observe|Er beobachtet die Vögel.|He is watching the birds.
+be|rat|en|🧑‍⚕️|3|to advise|Der Arzt berät mich.|The doctor advises me.
+be|richt|en|📰|3|to report|Die Zeitung berichtet darüber.|The newspaper reports on it.
+be|schreib|en|📝|2|to describe|Beschreibe den Mann.|Describe the man.
+be|schließ|en|🏛️|3|to decide (formal)|Die Regierung beschließt ein Gesetz.|The government passes a law.
+be|schwer|en|😤|2|to complain (sich beschweren)|Ich beschwere mich über das Essen.|I am complaining about the food.
+be|steh|en|🎓|2|to pass (an exam)|Ich bestehe die Prüfung.|I pass the exam.
+be|stimm|en|📍|3|to determine|Der Chef bestimmt die Regeln.|The boss sets the rules.
+be|teilig|en|🙋|3|to take part (sich beteiligen)|Alle beteiligen sich am Projekt.|Everyone takes part in the project.
+be|weg|en|🤸‍♀️|2|to move (sich bewegen)|Ich bewege mich zu wenig.|I do not move enough.
+be|weis|en|🔬|3|to prove|Er beweist seine Unschuld.|He proves his innocence.
+er|fahr|en|📡|2|to find out, to experience|Ich erfahre es morgen.|I will find out tomorrow.
+er|geb|en|🧮|3|to result in, to add up to|Zwei plus zwei ergibt vier.|Two plus two makes four.
+er|halt|en|📥|2|to receive, to keep|Ich erhalte eine E-Mail.|I receive an email.
+er|höh|en|📊|3|to raise|Der Laden erhöht die Preise.|The shop is raising its prices.
+er|kenn|en|🕵️|2|to recognise|Ich erkenne dich nicht.|I do not recognise you.
+er|krank|en|🤒|3|to fall ill|Er erkrankt an Grippe.|He comes down with the flu.
+er|leb|en|🎢|2|to experience|Wir erleben viel auf der Reise.|We experience a lot on the trip.
+er|reich|en|🏔️|2|to reach|Wir erreichen den Gipfel.|We reach the summit.
+er|schein|en|🌟|2|to appear, to be published|Das Buch erscheint im Mai.|The book comes out in May.
+er|wart|en|🎁|2|to expect|Ich erwarte einen Anruf.|I am expecting a call.
+er|wähn|en|💬|3|to mention|Er erwähnt das Problem.|He mentions the problem.
+ent|deck|en|🧭|2|to discover|Sie entdecken eine Höhle.|They discover a cave.
+ent|steh|en|🌋|2|to arise, to come into being|Hier entsteht ein neuer Park.|A new park is being built here.
+ent|wickel|n|🧬|2|to develop|Die Firma entwickelt eine App.|The company is developing an app.
+ent|halt|en|🧺|2|to contain|Das Paket enthält Bücher.|The parcel contains books.
+emp|fehl|en|👍|2|to recommend|Ich empfehle das Restaurant.|I recommend the restaurant.
+emp|find|en|🤲|3|to feel (sense)|Er empfindet Schmerz.|He feels pain.
+zer|stör|en|💥|3|to destroy|Der Sturm zerstört das Dach.|The storm destroys the roof.
+wider/i|sprech|en|🙅|3|to contradict|Er widerspricht dem Chef.|He contradicts the boss.
+`;
+
+var SEP = ["ab","an","auf","aus","bei","ein","fern","her","hin","mit","nach","vor","weg","zu","zurück","fest","los","zusammen"];
+var VERBS = RAW.trim().split("\n").map(function(line, i){
+  var c = line.split("|");
+  var pre = c[0], kind = "", flag = "";
+  if (pre.indexOf("/") > -1){ flag = pre.split("/")[1]; pre = pre.split("/")[0]; }
+  if (!pre) kind = "none";
+  else if (flag === "s") kind = "sep";
+  else if (flag === "i") kind = "insep";
+  else kind = SEP.indexOf(pre) > -1 ? "sep" : "insep";
+  return { n:i+1, pre:pre, stem:c[1], suf:c[2], emoji:c[3], f:+c[4], mean:c[5], de:c[6], en:c[7], kind:kind,
+           inf:pre + c[1] + c[2] };
+});
+
+var FREQ = {1:"Everyday", 2:"Common", 3:"Rare or formal"};
+var KIND = {sep:"Separable prefix", insep:"Inseparable prefix", none:"No prefix"};
+var RANGES = [[1,50],[51,100],[101,150],[151,200],[201,250]];
+
+var state = { range:0, f:0, q:"", quiz:false, learned:{}, shown:{} };
+try { state.learned = JSON.parse(localStorage.getItem("de-verbs-learned") || "{}") || {}; } catch(e){}
+function save(){ try { localStorage.setItem("de-verbs-learned", JSON.stringify(state.learned)); } catch(e){} }
+
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+var $tabs = document.getElementById("tabs"), $list = document.getElementById("list"),
+    $summary = document.getElementById("summary"), $q = document.getElementById("q"),
+    $quiz = document.getElementById("quiz");
+
+function learnedIn(a, b){
+  var k = 0;
+  for (var i = a; i <= b; i++) if (state.learned[i]) k++;
+  return k;
+}
+function totalLearned(){ return learnedIn(1, 250); }
+
+function renderTabs(){
+  $tabs.textContent = "";
+  RANGES.forEach(function(r, i){
+    var b = el("button", "tab");
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", String(i === state.range && !state.q));
+    b.appendChild(el("strong", "", r[0] + "–" + r[1]));
+    var s = el("small", "", learnedIn(r[0], r[1]) + "/50");
+    s.dataset.r = i;
+    b.appendChild(s);
+    b.addEventListener("click", function(){
+      state.range = i; state.q = ""; $q.value = "";
+      render();
+      window.scrollTo({ top: 0 });
+    });
+    $tabs.appendChild(b);
+  });
+}
+
+function buildCard(v){
+  var card = el("article", "card" + (state.learned[v.n] ? " done" : ""));
+  card.dataset.n = v.n;
+
+  var pic = el("div", "pic");
+  pic.appendChild(el("div", "emoji", v.emoji));
+  pic.appendChild(el("div", "num", "#" + v.n));
+  card.appendChild(pic);
+
+  var body = el("div", "");
+  var top = el("div", "top");
+  var verb = el("div", "verb");
+  verb.setAttribute("lang", "de");
+  if (v.pre){ verb.appendChild(el("span", "p", v.pre)); verb.appendChild(el("span", "dot", "·")); }
+  verb.appendChild(el("span", "s", v.stem));
+  if (v.suf){ verb.appendChild(el("span", "dot", "·")); verb.appendChild(el("span", "e", v.suf)); }
+  top.appendChild(verb);
+  var mean = el("div", "meaning", v.mean);
+  mean.hidden = state.quiz && !state.shown[v.n];
+  mean.dataset.role = "en";
+  top.appendChild(mean);
+  body.appendChild(top);
+
+  var badges = el("div", "badges");
+  badges.appendChild(el("span", "badge f" + v.f, FREQ[v.f]));
+  badges.appendChild(el("span", "badge kind", KIND[v.kind]));
+  body.appendChild(badges);
+
+  var de = el("p", "de", v.de); de.setAttribute("lang", "de");
+  body.appendChild(de);
+  var en = el("p", "en", v.en); en.hidden = state.quiz && !state.shown[v.n]; en.dataset.role = "en";
+  body.appendChild(en);
+  if (state.quiz){
+    var rv = el("p", "reveal", state.shown[v.n] ? "" : "Tap the card to show English");
+    rv.dataset.role = "rv";
+    body.appendChild(rv);
+  }
+  card.appendChild(body);
+
+  var btn = el("button", "learn", state.learned[v.n] ? "Learned ✓" : "Mark as learned");
+  btn.setAttribute("aria-pressed", String(!!state.learned[v.n]));
+  btn.addEventListener("click", function(ev){
+    ev.stopPropagation();
+    if (state.learned[v.n]) delete state.learned[v.n]; else state.learned[v.n] = 1;
+    save();
+    var on = !!state.learned[v.n];
+    btn.setAttribute("aria-pressed", String(on));
+    btn.textContent = on ? "Learned ✓" : "Mark as learned";
+    card.classList.toggle("done", on);
+    updateCounts();
+  });
+  card.appendChild(btn);
+
+  card.addEventListener("click", function(){
+    if (!state.quiz) return;
+    state.shown[v.n] = !state.shown[v.n];
+    var hide = !state.shown[v.n];
+    card.querySelectorAll('[data-role="en"]').forEach(function(x){ x.hidden = hide; });
+    var rv2 = card.querySelector('[data-role="rv"]');
+    if (rv2) rv2.textContent = hide ? "Tap the card to show English" : "";
+  });
+  return card;
+}
+
+function updateCounts(){
+  document.querySelectorAll(".tab small").forEach(function(s){
+    var r = RANGES[+s.dataset.r];
+    s.textContent = learnedIn(r[0], r[1]) + "/50";
+  });
+  updateSummary();
+}
+
+var shownCount = 0;
+function updateSummary(){
+  var r = RANGES[state.range];
+  if (state.q){
+    $summary.textContent = shownCount + " result" + (shownCount === 1 ? "" : "s") + " across all 250 verbs. " + totalLearned() + " of 250 learned.";
+  } else {
+    $summary.textContent = "Verbs " + r[0] + " to " + r[1] + ". Showing " + shownCount + ". " +
+      learnedIn(r[0], r[1]) + " of 50 learned here, " + totalLearned() + " of 250 overall.";
+  }
+}
+
+function render(){
+  renderTabs();
+  var q = state.q.trim().toLowerCase();
+  var r = RANGES[state.range];
+  var items = VERBS.filter(function(v){
+    if (q){
+      return (v.inf + " " + v.mean + " " + v.de + " " + v.en).toLowerCase().indexOf(q) > -1 &&
+             (!state.f || v.f === state.f);
+    }
+    return v.n >= r[0] && v.n <= r[1] && (!state.f || v.f === state.f);
+  });
+  shownCount = items.length;
+  $list.textContent = "";
+  if (!items.length){
+    $list.appendChild(el("div", "empty", "No verbs match. Try a different filter or search word."));
+  } else {
+    var frag = document.createDocumentFragment();
+    items.forEach(function(v){ frag.appendChild(buildCard(v)); });
+    $list.appendChild(frag);
+  }
+  updateSummary();
+}
+
+document.getElementById("freqChips").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-f]");
+  if (!b) return;
+  state.f = +b.dataset.f;
+  this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+  render();
+});
+$quiz.addEventListener("click", function(){
+  state.quiz = !state.quiz; state.shown = {};
+  $quiz.setAttribute("aria-pressed", String(state.quiz));
+  render();
+});
+$q.addEventListener("input", function(){ state.q = $q.value; render(); });
+
+render();
+</script>
+
+</html>
